@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}
+  Contact Page
+{% endblock %}
+
+{% block content %}
+  <div class="container py-5">
+    <div class="text-center mb-5">
+      <h2 class="fw-bold">Contact <span class="text-primary">TodoManager</span></h2>
+      <p class="text-secondary">We’re here to help! Reach out to us using the details below.</p>
+    </div>
+
+    <div class="row g-4" justify-content-center>
+
+      <!-- Email -->
+      <div class="col-md-4">
+        <div class="card h-100 border-primary">
+          <div class="card-body text-center">
+            <h5 class="card-title text-primary">Email Us</h5>
+            <p class="card-text">anjalikumari02062@gmail.com</p>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Address -->
+      <div class="col-md-4">
+        <div class="card h-100 border-success">
+          <div class="card-body text-center">
+            <h5 class="card-title text-success">Visit Us</h5>
+            <p class="card-text">Durga Cement Premises, D1/4, DCW Colony, Gamalapadu, Dachepalli, Palnadu dist, Andhra Pradesh, 522414, India</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phone -->
+      <div class="col-md-4">
+        <div class="card h-100 border-warning">
+          <div class="card-body text-center">
+            <h5 class="card-title text-warning">Call Us</h5>
+            <p class="card-text">+91 8328232705</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% endblock content %}

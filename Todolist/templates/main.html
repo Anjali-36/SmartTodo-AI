@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+  HomePage
+{% endblock %}
+
+{% block content %} 
+    <div class="container">
+        <img src="{% static 'image/Notes.jpg' %}" alt="Notes Image" height="350" width="100%">
+
+        <div class="text-center mt-2">
+            <p class="h1">Quick and Easy to access Task</p>
+            <p class="h4">Stay organized. Stay productive.</p>
+            <p>Small steps everyday lead to big results.</p>
+            <a href="{% url 'Todolist' %}">
+                <button type="button" class="btn btn-dark">Get Started</button>
+            </a>
+        </div>
+    </div>
+{% endblock content %}

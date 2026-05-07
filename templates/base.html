@@ -1,0 +1,521 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>{% block title %}{% endblock %}</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- 🌙 DARK MODE CSS -->
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #000000;
+            --card-color: #f8f9fa;
+            --navbar-color: #f8f9fa;
+            
+        }
+
+        /* 🌙 DARK MODE */
+        .dark-mode {
+            --bg-color: #0f0f0f;
+            --text-color: #ffffff;
+            --card-color: #1e1e1e;
+            --navbar-color: #000000;
+            --table-bg: #1e1e1e;
+            --table-text: #ffffff;
+            --border-color: #333;
+        }
+
+        .dark-mode #themeBtn {
+            background-color: #ffffff !important;
+            color: #000000 !important;
+            border-color: #ffffff !important;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: 0.3s ease;
+        }
+
+        /* CARD */
+        .card {
+            background-color: var(--card-color);
+            color: var(--text-color);
+        }
+
+        /* NAVBAR */
+        .navbar {
+            background-color: #000000 !important;
+            color: #ffffff !important;
+            transition: 0.3s ease;
+        }
+
+        /* FORCE PURE BLACK IN DARK MODE */
+        .dark-mode .navbar {
+            background-color: #000000 !important;
+        }
+
+        /* 🌙 TABLE FIX (FULL CONTROL) */
+        .table {
+            background-color: var(--table-bg) !important;
+            color: var(--table-text) !important;
+            border-color: var(--border-color);
+        }
+
+        /* 🔥 THIS FIXES WHITE BOX ISSUE */
+        .table td,
+        .table th {
+            background-color: var(--table-bg) !important;
+            color: var(--table-text) !important;
+            border-color: var(--border-color) !important;
+        }
+
+        /* header styling */
+        .table thead {
+            background-color: #2b2b2b !important;
+            color: white !important;
+        }
+
+        /* hover effect */
+        .table tbody tr:hover {
+            background-color: #2a2a2a !important;
+        }
+
+        /* FORM */
+        .form-control {
+            background-color: var(--card-color);
+            color: var(--text-color);
+            border-color: var(--border-color);
+        }
+
+        /* LINKS */
+        .dark-mode .nav-link {
+            color: white !important;
+        }
+        .navbar-nav .nav-link {
+            border: 2px solid transparent;
+            padding: 6px 12px;
+            border-radius: 6px;
+            transition: 0.1s ease;
+        }
+
+        .navbar-nav .nav-link:hover {
+            border: 2px solid white;
+            background-color: transparent;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 🌐 NAVBAR -->
+    <nav class="navbar navbar-expand-lg shadow-sm">
+        <div class="container-fluid">
+
+            <a class="navbar-brand" href="{% url 'Homepage' %}">
+                <img src="{% static 'image/TodoManager.png' %}" height="40" width="40">
+            </a>
+
+            <button class="navbar-toggler bg-light" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+
+                <ul class="navbar-nav">
+                    <li class="nav-item"><a class="nav-link text-light" href="{% url 'Homepage' %}"><b>Home</b></a></li>
+                    <li class="nav-item"><a class="nav-link text-light" href="{% url 'Todolist' %}"><b>Todolist</b></a></li>
+                    <li class="nav-item"><a class="nav-link text-light" href="{% url 'Contact' %}"><b>Contact</b></a></li>
+                    <li class="nav-item"><a class="nav-link text-light" href="{% url 'About' %}"><b>About</b></a></li>
+                </ul>
+
+                <!-- 🌙 BUTTON -->
+                <button id="themeBtn" onclick="toggleDarkMode()" class="btn btn-outline-light ms-3">
+                    🌙 Dark Mode
+                </button>
+
+                <button id="voiceBtn" class="btn btn-dark btn-outline-light ms-2" onclick="startAssistant()">
+                    🎤 Voice Assistant
+                </button>
+
+            </div>
+
+            {% if user.is_authenticated %}
+            <div class="d-flex">
+                <div class="p-2 text-light">{{ user.username }}</div>
+
+                <form action="{% url 'logout' %}" method="POST">
+                    {% csrf_token %}
+                    <button class="btn btn-success">Logout</button>
+                </form>
+            </div>
+            {% else %}
+            <a href="{% url 'register' %}" class="btn btn-primary m-1">Sign Up</a>
+            <a href="{% url 'login' %}" class="btn btn-success">Login</a>
+            {% endif %}
+
+        </div>
+    </nav>
+
+    <!-- ✅ 🔥 UI -->
+    <div class="container mt-2">
+        <div class="alert alert-secondary bg-dark text-light">
+            <b id="heardText">You said: ...</b><br>
+            <b id="responseText">Alexa: ...</b>
+        </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="container mt-3">
+        <h2>{% block headline %}{% endblock %}</h2>
+    </div>
+
+    {% block content %}{% endblock %}
+
+    <!-- BOOTSTRAP -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- 🌙 DARK MODE SCRIPT -->
+    <script>
+    /* ---------------- DARK MODE (unchanged) ---------------- */
+    function toggleDarkMode() {
+        let isDark = document.body.classList.contains("dark-mode");
+
+        if (isDark) {
+            document.body.classList.remove("dark-mode");
+            localStorage.setItem("theme", "light");
+            updateButton(false);
+        } else {
+            document.body.classList.add("dark-mode");
+            localStorage.setItem("theme", "dark");
+            updateButton(true);
+        }
+    }
+
+    function updateButton(isDark) {
+        let btn = document.getElementById("themeBtn");
+
+        if (!btn) return;
+
+        btn.innerHTML = isDark ? "☀️ Light Mode" : "🌙 Dark Mode";
+
+        btn.classList.toggle("btn-light", isDark);
+        btn.classList.toggle("btn-outline-light", !isDark);
+    }
+
+    window.addEventListener("DOMContentLoaded", function () {
+        let theme = localStorage.getItem("theme");
+
+        if (theme === "dark") {
+            document.body.classList.add("dark-mode");
+            updateButton(true);
+        } else {
+            updateButton(false);
+        }
+        loadVoices(); // 👈 ADD THIS LINE
+    });
+
+
+    /* ---------------- MINI ALEXA ---------------- */
+
+    // 🎤 Speech Recognition
+    const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+
+    // 🔊 Load available voices
+    let voices = [];
+
+    function loadVoices() {
+        voices = speechSynthesis.getVoices();
+        console.log("Available voices:", voices);
+    }
+
+    // Load voices properly
+    if (speechSynthesis.onvoiceschanged !== undefined) {
+        speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    speechSynthesis.onvoiceschanged = loadVoices;
+
+    recognition.lang = "en-IN";
+    recognition.continuous = true;
+    recognition.interimResults = true;
+
+
+    // 🔊 Speak + safe UI update
+    function speak(text) {
+        window.speechSynthesis.cancel();
+
+        // 🛑 Ensure voices are loaded
+        if (voices.length === 0) {
+            voices = speechSynthesis.getVoices();
+        }
+
+        let speech = new SpeechSynthesisUtterance(text);
+
+        // 🎯 Better female voice selection (more flexible)
+        let femaleVoice = voices.find(voice =>
+            voice.name.toLowerCase().includes("female") ||
+            voice.name.toLowerCase().includes("zira") ||
+            voice.name.toLowerCase().includes("samantha") ||
+            voice.name.toLowerCase().includes("google") // most Chrome voices
+        );
+
+
+        // fallback
+        if (!femaleVoice && voices.length > 0) {
+            femaleVoice = voices.find(v => v.lang === "en-IN") || voices[0];
+        }
+
+
+        if (femaleVoice) {
+            speech.voice = femaleVoice;
+        }
+
+        // 🎵 Improve tone (more natural female feel)
+        speech.volume = 1;   // 🔊 IMPORTANT
+        speech.pitch = 1.3;
+        speech.rate = 0.95;
+
+        document.getElementById("responseText").innerText = "Alexa: " + text;
+
+        // ⏳ Small delay fixes silent bug in Chrome
+        setTimeout(() => {
+            window.speechSynthesis.resume();
+            window.speechSynthesis.speak(speech);
+        }, 150);
+    }
+    // 🎤 Start assistant
+    function startAssistant() {
+
+        window.speechSynthesis.resume();
+
+        if (isListening) {
+            // 🛑 STOP manually
+            recognition.stop();
+            isListening = false;
+            updateVoiceButton("🎤 Voice Assistant");
+            console.log("🛑 Stopped listening manually");
+            return;
+        }
+
+        // ▶️ START
+        console.log("🎤 Started listening");
+
+        finalTranscript = "";
+        updateVoiceButton("🔴 Listening... (Click to stop)");
+
+        try { recognition.stop(); } catch (e) {}
+
+        setTimeout(() => {
+            recognition.start();
+            isListening = true;
+        }, 200);
+    }
+
+    // 🎤 Events
+    recognition.onstart = function () {
+        console.log("🎤 Listening...");
+        updateVoiceButton("🔴 Listening... (Click to stop)");
+    };
+
+    let isListening = false;
+    let silenceTimer;
+    let finalTranscript = "";
+
+    recognition.onresult = function (event) {
+
+        clearTimeout(silenceTimer); // reset timer on every speech
+
+        let interimTranscript = "";
+
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+
+            let transcript = event.results[i][0].transcript;
+
+            if (event.results[i].isFinal) {
+                finalTranscript += transcript;
+            } else {
+                interimTranscript += transcript;
+            }
+        }
+
+        let fullText = (finalTranscript + interimTranscript).trim();
+
+        console.log("LIVE:", fullText);
+
+        // Show on UI
+        let heardBox = document.getElementById("heardText");
+        if (heardBox) {
+            heardBox.innerText = "You said: " + fullText;
+        }
+
+        // ⏳ Wait for silence (user stops speaking)
+        silenceTimer = setTimeout(() => {
+
+            if (finalTranscript.length < 5) {
+                finalTranscript = "";
+                return;
+            }
+
+            console.log("FINAL:", finalTranscript);
+
+            recognition.stop(); // stop cleanly
+
+            handleAlexa(finalTranscript.toLowerCase().trim());
+
+            finalTranscript = "";
+
+            updateVoiceButton("🎤 Voice Assistant");
+
+        }, 2000); // 2 sec silence detection
+    };
+
+    recognition.onend = function () {
+        isListening = false;
+        updateVoiceButton("🎤 Voice Assistant");
+    };
+
+    recognition.onerror = function (e) {
+        console.log("❌ Error:", e.error);
+        updateVoiceButton("🎤 Voice Assistant");
+    };
+
+
+
+    // 🔘 Button text
+    function updateVoiceButton(text) {
+        let btn = document.getElementById("voiceBtn");
+        if (!btn) return;
+
+        btn.innerText = text;
+
+        if (text.includes("🔴")) {
+            btn.classList.remove("btn-dark");
+            btn.classList.add("btn-danger"); // 🔴 active
+        } else {
+            btn.classList.remove("btn-danger");
+            btn.classList.add("btn-dark");
+        }
+    }
+
+    /* ---------------- CORE LOGIC ---------------- */
+
+    function handleAlexa(text) {
+
+        text = text.toLowerCase()
+            .replace(/-/g, " ")
+            .replace(/\s+/g, " ")
+            .trim();
+
+        console.log("Normalized:", text);
+
+        // 🛑 VOICE STOP COMMAND
+        if (text.includes("stop") || text.includes("shutdown")) {
+            speak("Stopping");
+            recognition.stop();
+            isListening = false;
+            updateVoiceButton("🎤 Voice Assistant");
+            return;
+        }
+
+        // Wake word
+        if (!text.includes("alexa")) {
+            speak("Please say Alexa first");
+            return;
+        }
+
+        let parts = text.split("alexa");
+        text = parts.length > 1 ? parts[1].trim() : "";
+
+        console.log("FINAL COMMAND:", text);
+
+        if (!text) {
+            speak("Yes, how can I help you?");
+            return;
+        }
+        
+        if (text.includes("add task")) {
+
+            let due_date = "";
+            let priority = "Low";
+
+            if (text.includes("tomorrow")) {
+                let d = new Date();
+                d.setDate(d.getDate() + 1);
+                due_date = d.toISOString().split("T")[0];
+            }
+
+            let match = text.match(/\d{4}-\d{2}-\d{2}/);
+            if (match) due_date = match[0];
+
+            if (text.includes("high")) priority = "High";
+            else if (text.includes("medium")) priority = "Medium";
+
+            let task = text
+                .replace("add task", "")
+                .replace("high", "")
+                .replace("medium", "")
+                .replace("low", "")
+                .replace("tomorrow", "")
+                .replace(/\d{4}-\d{2}-\d{2}/, "")
+                .trim();
+
+            speak("Adding your task");
+
+            window.location.href =
+                `/todolist/?voice_task=${encodeURIComponent(task)}&due_date=${due_date}&priority=${priority}`;
+
+            return;
+        }
+
+        /* -------- NAVIGATION -------- */
+
+        if (text.includes("go to home") ||
+            text.includes("open home")) {
+            speak("Opening home");
+            window.location.href = "/";
+            return;
+        }
+
+        if (
+            text.includes("go to todo") ||
+            text.includes("open todolist") ||
+            text.includes("go to to do") ||
+            text.includes("go to task list")
+        ) {
+            speak("Opening your todo list");
+            window.location.href = "/todolist/";
+            return;
+        }
+
+        if (text.includes("go to contact") || 
+            text.includes("open contact")) {
+            speak("Opening contact page");
+            window.location.href = "/contact/";
+            return;
+        }
+
+        if (text.includes("go to about") ||
+            text.includes("open about")) {
+            speak("Opening about page");
+            window.location.href = "/about/";
+            return;
+        }
+
+        /* -------- ADD TASK -------- */
+
+        
+
+        /* -------- DEFAULT -------- */
+        speak("Sorry, I did not understand");
+    }
+   
+    </script>
+
+</body>
+</html>

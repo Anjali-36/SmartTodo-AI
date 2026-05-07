@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+
+{% block title %}
+TaskList
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4" style="max-width: 900px;">
+    <br>
+
+    <!-- 🔔 Messages -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-info alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- ➕ Add Task Form -->
+    <div class="card p-4 shadow-sm mb-4">
+        <h5 class="mb-3">Add New Task</h5>
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label class="form-label"><b>Task</b></label><br>
+                {{ form.task }}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label"><b>Due Date</b></label><br>
+                {{ form.due_date }}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label"><b>Priority</b></label><br>
+                {{ form.priority }}
+            </div>
+
+            <button type="submit" class="btn btn-primary">Add Task</button>
+        </form>
+    </div>
+
+    <!-- 🔍 Search -->
+    <form method="GET" class="mb-3">
+        <input type="text" name="q" placeholder="Search tasks..."
+               value="{{ query }}" class="form-control">
+        <input type="hidden" name="filter" value="{{ filter_status|default:'all' }}">
+    </form>
+
+    <!-- 🎯 Filters -->
+    <div class="mb-3">
+        <a href="?filter=all&q={{ query }}" class="btn btn-dark">All</a>
+        <a href="?filter=completed&q={{ query }}" class="btn btn-success">Completed</a>
+        <a href="?filter=pending&q={{ query }}" class="btn btn-warning">Pending</a>
+        <a href="?filter=overdue&q={{ query }}" class="btn btn-danger">Overdue</a>
+        <a href="?filter=high_pending&q={{ query }}" class="btn btn-primary">High Priority</a>
+    </div>
+
+    <!-- 🎯 Sorting -->
+    <div class="mb-3">
+        <a href="?sort=due&q={{ query }}&filter={{ filter_status }}" class="btn btn-outline-info">Sort by Due Date</a>
+        <a href="?sort=priority&q={{ query }}&filter={{ filter_status }}" class="btn btn-outline-danger">Sort by Priority</a>
+        <a href="?sort=latest&q={{ query }}&filter={{ filter_status }}" class="btn btn-outline-warning">Sort by Latest</a>
+    </div>
+
+    <!-- 📋 Task Table -->
+    <table class="table table-bordered">
+        <thead class="table-dark">
+            <tr>
+                <th>Due Date</th>
+                <th>Priority</th>
+                <th>Task</th>
+                <th>Status</th>
+                <th>Edit</th>
+                <th>Delete</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+        {% for task in all_tasks %}
+
+            {% if task.is_overdue %}
+                <tr class="table-danger">
+            {% elif task.is_completed %}
+                <tr class="table-success">
+            {% else %}
+                <tr>
+            {% endif %}
+
+                <td>{{ task.due_date|default:"No due date" }}</td>
+
+                <td class="text-center">
+                    {% if task.priority == "High" %}
+                        <span class="badge bg-danger">High</span>
+                    {% elif task.priority == "Medium" %}
+                        <span class="badge bg-warning text-dark">Medium</span>
+                    {% else %}
+                        <span class="badge bg-success">Low</span>
+                    {% endif %}
+                </td>
+
+                <td>
+                    {{ task.task }}
+
+                    {% if task.is_overdue %}
+                        <span class="badge bg-danger m-2">OVERDUE</span>
+                    {% elif task.is_due_today %}
+                        <span class="badge bg-warning m-2">DUE TODAY</span>
+                    {% elif task.is_upcoming %}
+                        <span class="badge bg-info m-2">UPCOMING</span>
+                    {% endif %}
+
+                    <br>
+
+                    <!-- ✅ FIXED DAYS LEFT -->
+                    <small class="fw-lower
+                        {% if task.is_overdue %} text-danger
+                        {% elif task.is_due_today %} text-warning
+                        {% else %} text-success
+                        {% endif %}
+                    ">
+                        {{ task.get_days_left }}
+                    </small>
+                </td>
+
+                <td class="text-center">
+                    {% if task.is_completed %}
+                        <a href="{% url 'pending_task' task.id %}" class="btn btn-secondary btn-sm">
+                            Mark Pending
+                        </a>
+                    {% else %}
+                        <a href="{% url 'complete_task' task.id %}" class="btn btn-success btn-sm">
+                            Mark Done
+                        </a>
+                    {% endif %}
+                </td>
+
+                <td class="text-center">
+                    <a href="{% url 'edit_task' task.id %}" class="btn btn-info btn-sm">Edit</a>
+                </td>
+
+                <td class="text-center">
+                    <a href="{% url 'delete_task' task.id %}" class="btn btn-danger btn-sm">Delete</a>
+                </td>
+
+            </tr>
+
+        {% empty %}
+            <tr>
+                <td colspan="6" class="text-center text-muted">
+                    No tasks found. Add your first task!
+                </td>
+            </tr>
+        {% endfor %}
+
+        </tbody>
+    </table>
+
+    <!-- 📄 Pagination -->
+    <nav>
+        <ul class="pagination justify-content-end">
+
+            <li class="page-item">
+                <a class="page-link"
+                   href="?page=1&q={{ query }}&filter={{ filter_status|default:'all' }}">
+                    &laquo;
+                </a>
+            </li>
+
+            {% if all_tasks.has_previous %}
+            <li class="page-item">
+                <a class="page-link"
+                   href="?page={{ all_tasks.previous_page_number }}&q={{ query }}&filter={{ filter_status|default:'all' }}">
+                    {{ all_tasks.previous_page_number }}
+                </a>
+            </li>
+            {% endif %}
+
+            <li class="page-item active">
+                <a class="page-link">{{ all_tasks.number }}</a>
+            </li>
+
+            {% if all_tasks.has_next %}
+            <li class="page-item">
+                <a class="page-link"
+                   href="?page={{ all_tasks.next_page_number }}&q={{ query }}&filter={{ filter_status|default:'all' }}">
+                    {{ all_tasks.next_page_number }}
+                </a>
+            </li>
+            {% endif %}
+
+            <li class="page-item">
+                <a class="page-link"
+                   href="?page={{ all_tasks.paginator.num_pages }}&q={{ query }}&filter={{ filter_status|default:'all' }}">
+                    &raquo;
+                </a>
+            </li>
+
+        </ul>
+    </nav>
+
+</div>
+{% endblock %}
