@@ -82,4 +82,4 @@ python manage.py runserver
 
 Anjali  
 Computer Science Engineering Graduate(2025)  
-Passionate about Python, Django, AI, and Web Development.
+Python Developer | Django Enthusiast | AI & Web Development Learner
