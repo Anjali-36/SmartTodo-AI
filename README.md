@@ -45,7 +45,7 @@ It helps users organize daily tasks efficiently with features like authenticatio
 |---|---|
 | Python | Backend Logic |
 | Django | Web Framework |
-| MySQL | Database |
+| SQLite | Database |
 | JavaScript | Voice Assistant & Frontend Logic |
 | Bootstrap 5 | Responsive UI |
 | HTML/CSS | Frontend Design |
@@ -64,18 +64,23 @@ SmartTodo-AI/
 ├── manage.py
 └── requirements.txt
 
-# 🚀 Installation Guide
+---
 
+### 🚀 Installation Guide
 ```bash
 git clone https://github.com/Anjali-36/SmartTodo-AI.git
 cd SmartTodo-AI
+
 python -m venv Todo_env
 Todo_env\Scripts\activate
+
 pip install -r requirements.txt
+
+python manage.py makemigrations
 python manage.py migrate
+
 python manage.py runserver
 ```
-
 ---
 
 # 👩‍💻 Author
