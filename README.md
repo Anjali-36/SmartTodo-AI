@@ -81,6 +81,10 @@ python manage.py migrate
 
 python manage.py runserver
 ```
+
+### ✔ Live Demo
+https://smarttodo-ai.onrender.com
+
 ---
 
 # 👩‍💻 Author
